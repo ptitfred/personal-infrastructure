@@ -35,8 +35,7 @@ let assets = import ../../assets { baseSize = config.desktop.fontSize; };
       momentum_scroll = 0;
     };
 
-    wayland.windowManager.hyprland.settings = {
-      "$terminal" = "kitty";
-    };
+    # The Hyprland `$terminal` variable is defined in config-lua.nix as the
+    # Lua local `terminal` (hyprlang variables don't exist under 0.57).
   };
 }
