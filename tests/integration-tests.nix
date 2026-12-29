@@ -55,6 +55,9 @@ testers.nixosTest {
 
       # Explicitly disable HTTPs as we can't have the ACME dance in the VM
       secure = false;
+
+      # Disable auto updater (which requires access to github)
+      autoUpdate = false;
     };
 
     personal-infrastructure = {
