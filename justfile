@@ -28,11 +28,15 @@ lint:
   nix run .#lint
 
 # Like the CI would do
-checks: lint tools test check-neovim-config
+checks: lint tools test check-neovim-config verify-hyprland
 
 # Only checks the syntax
 check-neovim-config:
   nix build .#neovim-config
+
+# Verify the generated Hyprland Lua config against the Hyprland parser
+verify-hyprland:
+  nix build .#hyprland-config-verify
 
 # Integrations (not run by default locally)
 integration-tests:
