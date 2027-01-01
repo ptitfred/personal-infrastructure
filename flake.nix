@@ -67,7 +67,7 @@
           apps.${system} = {
             lint = {
               type = "app";
-              program = "${pkgs.nix-linter}/bin/nix-linter";
+              program = "${pkgs.posix-toolbox.nix-linter}/bin/nix-linter";
             };
           };
 

@@ -45,6 +45,7 @@ let cfg = config.personal-infrastructure.postgresql;
 
     service = {
       enable = true;
+      package = lib.mkDefault pkgs.postgresql_17;
       inherit authentication ensureDatabases ensureUsers initialScript;
       settings.listen_addresses =
         if cfg.available-on-tissue
