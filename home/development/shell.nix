@@ -69,6 +69,12 @@ let baseSize = config.desktop.fontSize;
       ];
 
       extraConfig = ''
+        # tmux 3.8 detects the terminal theme and recolours built-in surfaces that
+        # nothing else styles (active pane border, popups/menus, some mode bits);
+        # "terminal" keeps the pre-3.8 colours for those. tmux-power's explicit
+        # status-bar/window styles are unaffected either way.
+        set -g theme terminal
+
         # split in current directory
         bind '"' split-window -v -c "#{pane_current_path}"
         bind %   split-window -h -c "#{pane_current_path}"
