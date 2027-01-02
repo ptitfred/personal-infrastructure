@@ -7,11 +7,13 @@ let otherPeersOpts = with lib; {
         allowedIPs = mkOption {
           example = [ "10.192.122.3/32" "10.192.124.1/24" ];
           type = with types; listOf str;
-          description = lib.mdDoc ''List of IP (v4 or v6) addresses with CIDR masks from
-          which this peer is allowed to send incoming traffic and to which
-          outgoing traffic for this peer is directed. The catch-all 0.0.0.0/0 may
-          be specified for matching all IPv4 addresses, and ::/0 may be specified
-          for matching all IPv6 addresses.'';
+          description = lib.mdDoc ''
+            List of IP (v4 or v6) addresses with CIDR masks from which this peer is
+            allowed to send incoming traffic and to which outgoing traffic for this
+            peer is directed. The catch-all 0.0.0.0/0 may be specified for matching
+            all IPv4 addresses, and ::/0 may be specified for matching all IPv6
+            addresses.
+          '';
         };
       };
     };

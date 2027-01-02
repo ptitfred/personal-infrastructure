@@ -1,4 +1,4 @@
-{ inputs, callPackage, lib, strings, linkFarm, lua, runCommand }:
+{ inputs, callPackage, lib, strings, attrNames, filterAttrs, linkFarm, lua, runCommand, hyprland }:
 
 let test-hive = import ./infra.nix;
     test-infra = (lib.mkHive test-hive).toplevel;
@@ -31,4 +31,32 @@ let test-hive = import ./infra.nix;
       ${strings.concatMapStrings compile-lua-file lua-files}
     '';
 
-in { inherit homeConfigurations integration-tests tests test-hive neovim-config; }
+    # Hyprland ignores configs it cannot parse at runtime (and ignored hyprlang
+    # entirely under 0.57), so verify the generated Lua config with the real
+    # parser at build time instead.
+    hyprlandConfig = homeConfigurations.test-laptop-hyprland.config;
+    hyprlandConfigHome = hyprlandConfig.xdg.configHome;
+    hyprlandLuaFiles =
+      filterAttrs
+        (name: _: strings.hasPrefix "${hyprlandConfigHome}/hypr/" name && strings.hasSuffix ".lua" name)
+        hyprlandConfig.home.file;
+
+    hyprland-config-verify = runCommand "hyprland-config-verify" {
+      nativeBuildInputs = [ hyprland ];
+    } ''
+      mkdir -p xdg home runtime
+      chmod 700 runtime
+      export XDG_CONFIG_HOME="$PWD/xdg"
+      export XDG_RUNTIME_DIR="$PWD/runtime"
+      export HOME="$PWD/home"
+      ${strings.concatMapStringsSep "\n" (name: ''
+        dest="xdg/${strings.removePrefix "${hyprlandConfigHome}/" name}"
+        mkdir -p "$(dirname "$dest")"
+        cp ${hyprlandConfig.home.file.${name}.source} "$dest"
+      '') (attrNames hyprlandLuaFiles)}
+      test -f xdg/hypr/hyprland.lua || { echo "no generated hyprland.lua found"; exit 1; }
+      hyprland --verify-config -c xdg/hypr/hyprland.lua
+      touch $out
+    '';
+
+in { inherit homeConfigurations integration-tests tests test-hive neovim-config hyprland-config-verify; }
